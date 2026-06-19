@@ -1,0 +1,30 @@
+import socket
+
+target = input("Enter IP Address: ")
+
+common_ports = {
+    21: "FTP",
+    22: "SSH",
+    23: "Telnet",
+    25: "SMTP",
+    53: "DNS",
+    80: "HTTP",
+    443: "HTTPS"
+}
+
+print("\nScanning...\n")
+
+for port, service in common_ports.items():
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.settimeout(1)
+
+    result = s.connect_ex((target, port))
+
+    if result == 0:
+        print(f"[OPEN] Port {port} ({service})")
+    else:
+        print(f"[CLOSED] Port {port}")
+
+    s.close()
+
+print("\nScan Completed.")
