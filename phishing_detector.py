@@ -16,7 +16,7 @@ DATA = Path(__file__).with_name("emails.csv")
 def load_samples(path):
     with path.open(encoding="utf-8-sig", newline="") as source:
         rows = list(csv.DictReader(source))
-    if not rows or any(not row.get("text", "").strip() or row.get("label") not in LABELS for row in rows):
+    if not rows or any(not (row.get("text") or "").strip() or row.get("label") not in LABELS for row in rows):
         raise ValueError("Each row needs non-empty text and a safe or phishing label.")
     return [row["text"] for row in rows], [row["label"] for row in rows]
 
