@@ -1,6 +1,7 @@
 import re
+from getpass import getpass
 
-password = input("Enter a password: ")
+password = getpass("Enter an invented sample: ")
 score = 0
 
 # Length check

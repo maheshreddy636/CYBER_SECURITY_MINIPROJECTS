@@ -1,51 +1,64 @@
-import pandas as pd
-from sklearn.model_selection import train_test_split
+"""A small, reproducible text-classification experiment on labelled sample emails."""
+import argparse
+import csv
+from pathlib import Path
+
 from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.naive_bayes import MultinomialNB
 from sklearn.metrics import accuracy_score, confusion_matrix
-import seaborn as sns
-import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import make_pipeline
 
-# Load dataset
-data = pd.read_csv("emails.csv")
+LABELS = ("safe", "phishing")
+DATA = Path(__file__).with_name("emails.csv")
 
-# Features and labels
-X = data["text"]
-y = data["label"]
 
-# Convert text into numerical features
-vectorizer = CountVectorizer()
-X = vectorizer.fit_transform(X)
+def load_samples(path):
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        rows = list(csv.DictReader(source))
+    if not rows or any(not row.get("text", "").strip() or row.get("label") not in LABELS for row in rows):
+        raise ValueError("Each row needs non-empty text and a safe or phishing label.")
+    return [row["text"] for row in rows], [row["label"] for row in rows]
 
-# Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.25, random_state=42
-)
 
-# Train model
-model = MultinomialNB()
-model.fit(X_train, y_train)
+def train(texts, labels):
+    classifier = make_pipeline(CountVectorizer(), MultinomialNB())
+    return classifier.fit(texts, labels)
 
-# Predictions
-y_pred = model.predict(X_test)
 
-# Accuracy
-accuracy = accuracy_score(y_test, y_pred)
-print("Accuracy:", accuracy)
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, default=DATA)
+    parser.add_argument("--text", default="Click here to claim your free reward")
+    parser.add_argument("--save-plot", type=Path, help="Write the held-out confusion matrix as a PNG")
+    args = parser.parse_args()
+    try:
+        texts, labels = load_samples(args.data)
+        train_x, test_x, train_y, test_y = train_test_split(
+            texts, labels, test_size=0.25, random_state=42, stratify=labels
+        )
+        model = train(train_x, train_y)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
-# Confusion Matrix
-cm = confusion_matrix(y_test, y_pred)
+    predictions = model.predict(test_x)
+    matrix = confusion_matrix(test_y, predictions, labels=LABELS)
+    print(f"Training examples: {len(train_x)} | Held-out examples: {len(test_x)}")
+    print(f"Held-out accuracy: {accuracy_score(test_y, predictions):.1%}")
+    print("Confusion matrix (rows: actual; columns: predicted; order: safe, phishing)")
+    print(matrix)
+    print("Prediction:", model.predict([args.text])[0])
 
-sns.heatmap(cm, annot=True, fmt="d")
-plt.title("Confusion Matrix")
-plt.xlabel("Predicted")
-plt.ylabel("Actual")
-plt.show()
+    if args.save_plot:
+        import matplotlib.pyplot as plt
+        from sklearn.metrics import ConfusionMatrixDisplay
 
-# Test Email
-email = ["Click here to claim your free reward"]
-email_vector = vectorizer.transform(email)
+        plot = ConfusionMatrixDisplay(matrix, display_labels=LABELS).plot(colorbar=False)
+        plot.ax_.set_title(f"Held-out sample ({len(test_y)} messages)")
+        plot.figure_.tight_layout()
+        plot.figure_.savefig(args.save_plot)
+        plt.close(plot.figure_)
 
-prediction = model.predict(email_vector)
 
-print("Prediction:", prediction[0])
+if __name__ == "__main__":
+    main()
