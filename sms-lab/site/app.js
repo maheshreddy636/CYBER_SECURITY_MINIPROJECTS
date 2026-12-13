@@ -39,9 +39,38 @@ function inspect() {
   }
   document.querySelectorAll('[data-sample]').forEach(el=>el.setAttribute('aria-pressed',String(samples[el.dataset.sample]===raw)));
 }
+// Compare on the same messages, rather than subtracting aggregate accuracies.
+function compareModels(cutoff) {
+  const rows = SMS_MODEL.paired[cutoff - 1];
+  let disagreements = 0;
+  let both = 0;
+  for (const [label,row] of Object.entries(rows)) {
+    const a = row.logistic_only;
+    const b = row.naive_bayes_only;
+    disagreements += a + b;
+    both += row.both;
+    const marks = document.createDocumentFragment();
+    for (let i = 0; i < a + b; i++) {
+      const square = document.createElement('i');
+      square.className = i < a ? 'logistic' : 'bayes';
+      marks.append(square);
+    }
+    find(label + 'Dots').replaceChildren(marks);
+    const shared = label === 'spam' ? 'Both missed ' : 'Both flagged ';
+    find(label + 'Text').textContent =
+      'Logistic regression alone got ' + a + ' right. Naive Bayes alone got ' +
+      b + ' right. ' + shared + row.neither + '.';
+  }
+  find('pairLabel').textContent = 'Cutoff ' + cutoff + '  /  ' + disagreements + ' disagreements';
+  const errors = rows.spam.neither + rows.legitimate.neither;
+  find('agreement').textContent = 'The models agreed on ' +
+    (both + errors).toLocaleString('en-US') + ' messages. They were both wrong on ' + errors + ' of them.';
+}
+
 function change() {
   const t = Number(slider.value), c = SMS_MODEL.sweep[t-1];
   const {tp,fp,fn} = c;
+  compareModels(t);
   find('cutVal').textContent = t;
   for (const key of ['tp','fp','fn','tn']) find(key).textContent = c[key];
   const percent = (a,b) => b ? (a*100/b).toFixed(1)+'%' : '—';
@@ -63,6 +92,7 @@ document.querySelectorAll('[data-sample]').forEach(btn=>btn.addEventListener('cl
   message.value=samples[btn.dataset.sample];inspect();
 }));
 find('clear').onclick=()=>{message.value='';inspect();message.focus()};
+find('eighty').onclick = () => {slider.value = 80; change()};
 find('reset').onclick=()=>{slider.value=SMS_MODEL.report.threshold_percent;change()};
 message.addEventListener('input',inspect);
 slider.addEventListener('input',change);

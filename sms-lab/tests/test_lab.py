@@ -40,6 +40,28 @@ class EvaluationTests(unittest.TestCase):
             counts.update(set(train.tokenize(self.texts[idx])))
         self.assertEqual(set(vec.vocabulary_), {k for k,n in counts.items() if n >= 5})
 
+    def test_pairing_uses_the_same_rows(self):
+        labels = np.array([1, 1, 0, 0, 0])
+        comparison = train.paired_decisions(
+            labels, np.array([1, 0, 1, 1, 0]), np.array([0, 1, 1, 0, 0]))
+        self.assertEqual(comparison["spam"], {
+            "both": 0, "logistic_only": 1, "naive_bayes_only": 1, "neither": 0})
+        self.assertEqual(comparison["legitimate"], {
+            "both": 1, "logistic_only": 0, "naive_bayes_only": 1, "neither": 1})
+
+    def test_paired_margins_at_every_cutoff(self):
+        payload = json.loads(self.compiled.split(" = ", 1)[1].strip().rstrip(";"))
+        reference = self.report["test"]["naive_bayes_at_50"]
+        self.assertEqual(len(payload["paired"]), 99)
+        for comparison, counts in zip(payload["paired"], payload["sweep"]):
+            for label, key, n in [("spam", "tp", 150), ("legitimate", "tn", 965)]:
+                row = comparison[label]
+                self.assertEqual(sum(row.values()), n)
+                self.assertEqual(row["both"] + row["logistic_only"], counts[key])
+                self.assertEqual(row["both"] + row["naive_bayes_only"], reference[key])
+        i = self.report["threshold_percent"] - 1
+        self.assertEqual(payload["paired"][i], self.report["paired_correct_at_selected_cutoff"])
+
     def test_no_candidates(self):
         with self.assertRaises(ValueError):
             train.select_threshold(np.array([0,0]), np.array([.95,.95]))

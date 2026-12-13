@@ -66,6 +66,23 @@ def counts(y, scores, threshold):
         (~flagged & (y == 1)).sum(), (~flagged & (y == 0)).sum()))}
 
 
+def paired_decisions(y, candidate, reference):
+    """Count correct calls on the same rows, keeping each true class separate."""
+    first = candidate == y
+    second = reference == y
+
+    def tally(label):
+        mask = y == label
+        return {
+            "both": int((mask & first & second).sum()),
+            "logistic_only": int((mask & first & ~second).sum()),
+            "naive_bayes_only": int((mask & ~first & second).sum()),
+            "neither": int((mask & ~first & ~second).sum()),
+        }
+
+    return dict(spam=tally(1), legitimate=tally(0))
+
+
 def metrics(c):
     tp, fp, fn = (c[key] for key in ("tp", "fp", "fn"))
     return dict(precision=tp/max(1, tp+fp), recall=tp/max(1, tp+fn),
@@ -104,9 +121,14 @@ def run(download=False, output=ROOT / "site"):
     Xt = vec.transform([texts[i] for i in test])
     test_scores = predict(Xt)
     sweep = [counts(y[test], test_scores, cut) for cut in range(1, 100)]
+    nb_scores = nb.predict_proba(Xt)[:, 1]
+    paired = [
+        paired_decisions(y[test], test_scores >= cut / 100, nb_scores >= 0.50)
+        for cut in range(1, 100)
+    ]
     benchmark = {
         "always_legitimate": counts(y[test], np.zeros(len(test)), 50),
-        "naive_bayes_at_50": counts(y[test], nb.predict_proba(Xt)[:, 1], 50),
+        "naive_bayes_at_50": counts(y[test], nb_scores, 50),
         "logistic_at_50": sweep[49],
         "logistic_selected": sweep[threshold-1],
     }
@@ -115,13 +137,14 @@ def run(download=False, output=ROOT / "site"):
         "split": {k: {"rows":len(v), "spam":int(y[v].sum()), "groups":len(set(keys[v]))}
                   for k,v in parts.items()},
         "terms":len(vec.vocabulary_), "threshold_percent":threshold,
+        "paired_correct_at_selected_cutoff": paired[threshold - 1],
         "validation":counts(y[val], dev_scores, threshold),
         "unscored_test":int((Xt.getnnz(axis=1)==0).sum()), "test":benchmark,
     }
     vocab = {str(v): [round(float(idf), 10), round(float(w), 10)]
              for v,idf,w in zip(vec.get_feature_names_out(), vec.idf_, model.coef_[0])}
     bundle = {"bias":round(float(model.intercept_[0]), 10), "terms":vocab,
-              "report":report, "sweep":sweep}
+              "report":report, "sweep":sweep, "paired":paired}
     output.mkdir(parents=True, exist_ok=True)
     (output / "model.js").write_text(
         "const SMS_MODEL = " + json.dumps(bundle, separators=(",", ":")) + ";\n",

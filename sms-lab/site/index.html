@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#080e18">
+<meta name="theme-color" content="#faf9f5">
 <meta name="description" content="Try a local SMS spam classifier, inspect word contributions and compare errors at 99 review thresholds. An engineering project by Mahesh Reddy.">
 <meta property="og:title" content="SMS Triage Lab | Mahesh Reddy">
 <meta property="og:description" content="Try an explainable spam classifier in your browser and explore 1,115 held-out predictions.">
-<meta property="og:image" content="https://mahesh-reddy-636.flowingaudio64.chatgpt.site/preview.jpg">
+<meta property="og:image" content="https://maheshreddy636.github.io/preview.jpg">
 <title>SMS Triage Lab | Mahesh Reddy</title>
 <link rel="stylesheet" href="lab.css">
 <script defer src="model.js"></script>
@@ -16,11 +16,11 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div><a class="brand" href="https://mahesh-reddy-636.flowingaudio64.chatgpt.site"><span>MR</span>Mahesh Reddy</a><nav aria-label="Project"><a href="#method">Method</a><a href="https://github.com/maheshreddy636/CYBER_SECURITY_MINIPROJECTS/tree/main/sms-lab">Source code</a></nav></div></header>
+<header><div><a class="brand" href="https://maheshreddy636.github.io/">← Portfolio</a><nav aria-label="Project"><a href="#method">Method</a><a href="https://github.com/maheshreddy636/CYBER_SECURITY_MINIPROJECTS/tree/main/sms-lab">Source code</a></nav></div></header>
 <main>
-<section class="hero"><div class="subhead">Security &nbsp; / &nbsp; Machine learning</div>
-<h1>SMS Triage Lab<span>.</span></h1>
-<p>Which texts deserve a second look? Try a message, inspect the clues and see how the review threshold changes the number of false alarms.</p>
+<section class="hero"><div class="subhead">Mahesh Reddy &nbsp; / &nbsp; Model evaluation</div>
+<h1>SMS <em>Triage Lab</em></h1>
+<p>Set the cutoff to 62. The voicemail example keeps its score, but the review decision changes. Below, see which mistakes two classifiers make on the same messages.</p>
 </section>
 <noscript>Enable JavaScript to score messages locally. The evaluation and methodology are available below.</noscript>
 <div class="work">
@@ -34,11 +34,11 @@
 <div class="score" role="status"><strong id="verdict"></strong><span id="score"></span></div>
 <div class="rail" aria-hidden="true"><i id="scoreBar"></i><b id="cutMark"></b></div>
 <p id="explain" class="context"></p>
-<div class="evidence"><h3>Strongest clues</h3><p class="fine">Each value shows a term’s contribution to the model’s log odds. Positive values push the score up.</p>
+<div class="evidence"><h3>Which words mattered?</h3><p class="fine">Each value shows a term’s contribution to the model’s log odds. Positive values push the score up.</p>
 <ul id="words"></ul></div>
 </section>
 <section class="panel">
-<div class="row"><h2>Review threshold</h2><button id="reset">Reset to 56</button></div>
+<div class="row"><h2>Review threshold</h2><div class="presets"><button id="reset">Reset to 56</button><button id="eighty">Try 80</button></div></div>
 <div class="slider"><label for="threshold"><strong id="cutVal">56</strong> / 100</label><div class="control">
 <input type="range" id="threshold" min="1" max="99" value="56" aria-label="Review threshold">
 <div class="spread"><span>More flags</span><span>Fewer flags</span></div></div></div>
@@ -55,7 +55,19 @@
 </div>
 </section>
 </div>
-<section id="method"><div class="subhead">Evaluation</div><h2>How the model compares</h2>
+<section id="method"><div class="subhead">Paired comparison &nbsp; / &nbsp; 1,115 texts</div>
+<h2>Where do the models disagree?</h2>
+<p>Each square represents one test message where only one model was right. The logistic regression cutoff follows the slider. Naive Bayes stays at 50.</p>
+<div class="pair" aria-live="polite">
+  <div class="pairtop"><h3 id="pairLabel"></h3><a href="#threshold">Adjust cutoff ↑</a></div>
+  <div class="pairgrid">
+    <div><h3>Spam <span>150 texts</span></h3><div id="spamDots" aria-hidden="true"></div><p id="spamText"></p></div>
+    <div><h3>Legitimate <span>965 texts</span></h3><div id="legitimateDots" aria-hidden="true"></div><p id="legitimateText"></p></div>
+  </div>
+  <div class="pairkey"><span>Only logistic regression was right</span><span>Only Naive Bayes was right</span></div>
+  <p id="agreement"></p>
+</div>
+<h2>Results at fixed cutoffs</h2>
 <p>Out of 150 spam messages, the selected model caught seven more than Naive Bayes. It also flagged two more legitimate texts. The comparison below stays fixed as you move the slider.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Fixed test set metrics"><table><thead><tr><th>Method</th><th>Precision</th><th>Recall</th><th>F1</th><th>False alarms</th></tr></thead><tbody>
 <tr><th>Always unflagged</th><td>—</td><td>0.0%</td><td>0.000</td><td>0</td></tr>

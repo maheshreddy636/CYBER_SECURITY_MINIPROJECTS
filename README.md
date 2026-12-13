@@ -2,9 +2,11 @@
 
 ## SMS Triage Lab
 
-[Open the live classifier](https://mahesh-reddy-636.flowingaudio64.chatgpt.site/sms-lab/) · [Explore the training pipeline and tests](sms-lab/) · [Check the results](sms-lab/metrics.json)
+[Open the live classifier](https://maheshreddy636.github.io/sms-lab/) · [Explore the training pipeline and tests](sms-lab/) · [Check the results](sms-lab/metrics.json)
 
-Try a message, inspect which words matter and move the review threshold. The browser scores text locally with an exported TF-IDF logistic regression model. At the validation-selected cutoff it caught 136 of 150 spam messages with 10 false alarms on 1,115 held-out texts. The project compares Naive Bayes and logistic regression and checks Python and JavaScript scores for every test message.
+At the selected cutoff, logistic regression and Naive Bayes disagree on 25 of 1,115 test messages. Logistic regression gets 15 of those right, Naive Bayes gets 10 right, and both miss the same 12 spam messages elsewhere in the set.
+
+The demo shows which words affect each score and lets you inspect both classifiers at 99 logistic regression cutoffs. Text you enter stays in the browser. Ten tests check for data leakage, reconcile the paired counts and compare Python and JavaScript scores.
 
 The SMS project has its own dependencies and setup. The exercises below run from the repository root.
 

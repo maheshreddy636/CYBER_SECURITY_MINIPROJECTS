@@ -21,6 +21,20 @@
   },
   "terms": 1240,
   "threshold_percent": 56,
+  "paired_correct_at_selected_cutoff": {
+    "spam": {
+      "both": 127,
+      "logistic_only": 9,
+      "naive_bayes_only": 2,
+      "neither": 12
+    },
+    "legitimate": {
+      "both": 949,
+      "logistic_only": 6,
+      "naive_bayes_only": 8,
+      "neither": 2
+    }
+  },
   "validation": {
     "tp": 144,
     "fp": 2,

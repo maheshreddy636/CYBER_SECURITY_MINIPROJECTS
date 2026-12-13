@@ -1,6 +1,6 @@
 # SMS Triage Lab
 
-[Try the classifier](https://mahesh-reddy-636.flowingaudio64.chatgpt.site/sms-lab/) · [Check the test counts](metrics.json) · [Read the training code](train.py)
+[Try the classifier](https://maheshreddy636.github.io/sms-lab/) · [Check the test counts](metrics.json) · [Read the training code](train.py)
 
 How much spam would you miss to cut false alarms in half? In this experiment, moving the review cutoff from 56 to 80 reduced false alarms from 10 to 5. It also let five more spam messages through.
 
@@ -43,6 +43,17 @@ The script evaluates integer cutoffs from 1 to 99 on the validation set. It sele
 
 One held-out message had no known tokens. The browser abstains in that case. The evaluation counts an abstention as unflagged, including a miss if the label was spam. Moving the slider explores precomputed results on this fixed test set. Selecting a new cutoff from that display would require a new evaluation set.
 
+## Which predictions changed?
+
+The two classifiers disagree on 25 out of 1,115 texts at their reported cutoffs. Comparing only the totals hides some useful cases. Logistic regression catches nine spam messages that Naive Bayes misses, but misses two that Naive Bayes catches.
+
+| Actual label | Both right | Only logistic regression right | Only Naive Bayes right | Both wrong |
+| --- | ---: | ---: | ---: | ---: |
+| Spam | 127 | 9 | 2 | 12 |
+| Legitimate | 949 | 6 | 8 | 2 |
+
+The browser recomputes the display from aggregate counts for each cutoff. Naive Bayes stays at 50. The shared errors include 12 missed spam messages and two false alarms at the validation-selected cutoff. This is a descriptive comparison on one historical split.
+
 ## Reproduce the run
 
 Tested with Python 3.12, scikit-learn 1.8.0 and Node.js 24. Create a virtual environment and activate it. On Windows use `.venv\Scripts\activate` in Command Prompt. On macOS or Linux use `source .venv/bin/activate`. Run these commands from `sms-lab/`.
@@ -57,7 +68,7 @@ python -m unittest discover -s tests -v
 
 The first run fetches the [pinned TSV mirror](https://github.com/justmarkham/pycon-2016-tutorial/blob/5339710562cc46c4a32a369d63f1e8751a18a54e/data/sms.tsv). The trainer verifies its SHA-256 digest before writing. Run `python train.py` for subsequent offline training. The generated files are [model.js](site/model.js) and [metrics.json](metrics.json). No raw messages are checked into this project.
 
-Eight tests check data isolation, tokenization, threshold behavior, reproducible outputs and browser scoring. The parity check runs the JavaScript scorer with Node on every held-out message and compares against Python within 1e-8, then checks the counts at all 99 cutoffs. Exact coefficient serialization can vary across numerical libraries.
+Ten tests check data isolation, tokenization, threshold behavior, reproducible outputs and browser scoring. The parity check runs the JavaScript scorer with Node on every held-out message and compares against Python within 1e-8, then checks the counts at all 99 cutoffs. Two more checks in that suite verify row alignment and recover both models’ totals from the paired counts across all 99 cutoffs. Exact coefficient serialization can vary across numerical libraries.
 
 ## Scope and data credit
 
