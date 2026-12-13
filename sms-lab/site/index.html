@@ -63,8 +63,8 @@
 <tr><th>Logistic regression · 50</th><td>92.6%</td><td>91.3%</td><td>0.919</td><td>11</td></tr>
 <tr><th>Logistic regression · 56</th><td>93.2%</td><td>90.7%</td><td>0.919</td><td>10</td></tr>
 </tbody></table></div>
-<div class="notes"><div><h3>How I split the data</h3><p>I grouped 5,574 messages by their normalized word counts. I used 3,344 for training, 1,115 for validation and 1,115 for testing. I fitted the TF-IDF vocabulary on the training split alone.</p></div>
-<div><h3>Why start at 56?</h3><p>I chose the validation cutoff that maximized F1 while keeping precision at or above 95%. It reached 98.6% on validation but fell to 93.2% on the test set. The target did not carry over.</p></div>
+<div class="notes"><div><h3>How the split works</h3><p>Messages with matching normalized word counts stay together. Of 5,574 messages, 3,344 went to training, 1,115 to validation and 1,115 to testing. Only the training set determines the TF-IDF vocabulary.</p></div>
+<div><h3>Why start at 56?</h3><p>Among cutoffs with at least 95% precision on validation, 56 gave the highest F1 score. Precision fell from 98.6% on validation to 93.2% on the test set, below the original target.</p></div>
 <div><h3>What the score means</h3><p>The review score is a rescaled logistic model output. It is uncalibrated. An unflagged text can still be a scam. The model cannot verify links, senders or the authenticity of a message.</p></div>
 <div><h3>Where it can fail</h3><p>This historical dataset is mainly English. New campaigns, other languages and sparse input can change results. One test SMS had no known terms and counted as unflagged. Review important messages independently.</p></div></div>
 </section>
