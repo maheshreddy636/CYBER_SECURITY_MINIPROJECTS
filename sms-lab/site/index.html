@@ -4,11 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<meta name="theme-color" content="#faf9f5">
+<meta name="theme-color" content="#0b0c0e">
 <meta name="description" content="Try a local SMS spam classifier, inspect word contributions and compare errors at 99 review thresholds. An engineering project by Mahesh Reddy.">
 <meta property="og:title" content="SMS Triage Lab | Mahesh Reddy">
 <meta property="og:description" content="Try an explainable spam classifier in your browser and explore 1,115 held-out predictions.">
-<meta property="og:image" content="https://maheshreddy636.github.io/preview.jpg">
+<meta property="og:image" content="https://maheshreddy636.github.io/sms-lab/preview.jpg">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<meta property="og:image:alt" content="Of 25 disagreements, logistic regression was right on 15 texts and Naive Bayes on 10.">
 <title>SMS Triage Lab | Mahesh Reddy</title>
 <link rel="stylesheet" href="lab.css">
 <script defer src="model.js"></script>
@@ -16,11 +18,11 @@
 <script defer src="app.js"></script>
 </head>
 <body>
-<header><div><a class="brand" href="https://maheshreddy636.github.io/">← Portfolio</a><nav aria-label="Project"><a href="#method">Method</a><a href="https://github.com/maheshreddy636/CYBER_SECURITY_MINIPROJECTS/tree/main/sms-lab">Source code</a></nav></div></header>
+<header><div><a class="brand" href="https://maheshreddy636.github.io/">Mahesh Reddy</a><nav aria-label="Project"><a href="#method">Method</a><a href="https://github.com/maheshreddy636/CYBER_SECURITY_MINIPROJECTS/tree/main/sms-lab">Source code</a></nav></div></header>
 <main>
-<section class="hero"><div class="subhead">Mahesh Reddy &nbsp; / &nbsp; Model evaluation</div>
-<h1>SMS <em>Triage Lab</em></h1>
-<p>Set the cutoff to 62. The voicemail example keeps its score, but the review decision changes. Below, see which mistakes two classifiers make on the same messages.</p>
+<section class="hero"><div class="subhead">Machine learning &amp; security</div>
+<h1>SMS Triage Lab<em>.</em></h1>
+<p>The voicemail example scores 61.6. Move the cutoff across that score to change what the filter flags, then compare the mistakes two classifiers make on the same texts.</p>
 </section>
 <noscript>Enable JavaScript to score messages locally. The evaluation and methodology are available below.</noscript>
 <div class="work">
@@ -59,7 +61,7 @@
 <h2>Where do the models disagree?</h2>
 <p>Each square represents one test message where only one model was right. The logistic regression cutoff follows the slider. Naive Bayes stays at 50.</p>
 <div class="pair" aria-live="polite">
-  <div class="pairtop"><h3 id="pairLabel"></h3><a href="#threshold">Adjust cutoff ↑</a></div>
+  <div class="pairtop"><h3 id="pairLabel"></h3><a href="#threshold">Adjust cutoff</a></div>
   <div class="pairgrid">
     <div><h3>Spam <span>150 texts</span></h3><div id="spamDots" aria-hidden="true"></div><p id="spamText"></p></div>
     <div><h3>Legitimate <span>965 texts</span></h3><div id="legitimateDots" aria-hidden="true"></div><p id="legitimateText"></p></div>

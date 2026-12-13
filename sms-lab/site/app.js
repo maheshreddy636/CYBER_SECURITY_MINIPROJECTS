@@ -18,7 +18,7 @@ function inspect() {
   find('verdict').className = flag ? 'warm' : '';
   find('score').textContent = score === null ? '—' : (score*100).toFixed(1) + ' / 100';
   find('scoreBar').style.width = ((score || 0) * 100) + '%';
-  find('scoreBar').style.background = flag ? 'var(--peach)' : 'var(--mint)';
+  find('scoreBar').style.background = flag ? 'var(--orange)' : 'var(--cool)';
   find('cutMark').style.left = slider.value + '%';
   find('explain').textContent = score === null
     ? 'The model needs familiar English words or symbols to give a score.'
@@ -97,4 +97,8 @@ find('reset').onclick=()=>{slider.value=SMS_MODEL.report.threshold_percent;chang
 message.addEventListener('input',inspect);
 slider.addEventListener('input',change);
 message.value = samples[0];
+const requestedCutoff = new URLSearchParams(window.location.search).get('cutoff');
+if (/^[1-9]\d?$/.test(requestedCutoff || '')) {
+  slider.value = requestedCutoff;
+}
 change();

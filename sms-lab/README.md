@@ -4,6 +4,8 @@
 
 How much spam would you miss to cut false alarms in half? In this experiment, moving the review cutoff from 56 to 80 reduced false alarms from 10 to 5. It also let five more spam messages through.
 
+[Start at cutoff 80](https://maheshreddy636.github.io/sms-lab/?cutoff=80) to compare those decisions with the default. Each square in the comparison represents a test message where exactly one classifier was correct.
+
 Open the **Voicemail** example, then move the cutoff from 56 to 66. The model score stays at 61.6 out of 100. The review decision changes. The bars show individual terms’ contributions to the log odds, including the effects of term frequency and document frequency. The intercept also contributes to the score.
 
 ## What runs locally
