@@ -18,9 +18,9 @@ python -m http.server 8000 --bind 127.0.0.1 --directory site
 
 ## Method
 
-I grouped messages by the counts of their normalized tokens. The tokenizer replaces web addresses, numbers, currency signs and exclamation marks with shared symbols. Identical token counts stay in the same partition. Slightly reworded campaigns can still cross partitions.
+The training script groups messages by the counts of their normalized tokens. The tokenizer replaces web addresses, numbers, currency signs and exclamation marks with shared symbols. Identical token counts stay in the same partition. Slightly reworded campaigns can still cross partitions.
 
-I used five stratified group folds with seed 37. Three folds train the classifiers, one selects the cutoff and one measures final performance.
+The split uses five stratified group folds with seed 37. Three folds train the classifiers, one selects the cutoff and one measures final performance.
 
 | Split | Messages | Spam | Normalized groups |
 | --- | ---: | ---: | ---: |
@@ -28,9 +28,9 @@ I used five stratified group folds with seed 37. Three folds train the classifie
 | Validation | 1,115 | 150 | 1,019 |
 | Test | 1,115 | 150 | 1,017 |
 
-Only training messages determine the vocabulary and inverse document frequencies. The vocabulary contains 1,240 terms that appear in at least five training messages. The models share sublinear TF and L2 normalization. I compared multinomial Naive Bayes with class-balanced logistic regression.
+Only training messages determine the vocabulary and inverse document frequencies. The vocabulary contains 1,240 terms that appear in at least five training messages. The models share sublinear TF and L2 normalization. The experiment compares multinomial Naive Bayes with class-balanced logistic regression.
 
-I searched integer cutoffs from 1 to 99 on validation. I selected the highest F1 among cutoffs reaching at least 95% precision, breaking ties by precision and then by higher cutoff. **56** produced 144 true positives and 2 false positives on validation. The precision target did not hold on the test set.
+The script evaluates integer cutoffs from 1 to 99 on the validation set. It selects the highest F1 among cutoffs reaching at least 95% precision, breaking ties by precision and then by higher cutoff. **56** produced 144 true positives and 2 false positives on validation. The precision target did not hold on the test set.
 
 ## Held-out results
 
