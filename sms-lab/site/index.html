@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#080e18">
+<meta name="description" content="Try a local SMS spam classifier, inspect word contributions and compare errors at 99 review thresholds. An engineering project by Mahesh Reddy.">
+<meta property="og:title" content="SMS Triage Lab | Mahesh Reddy">
+<meta property="og:description" content="Try an explainable spam classifier in your browser and explore 1,115 held-out predictions.">
+<meta property="og:image" content="https://mahesh-reddy-636.flowingaudio64.chatgpt.site/preview.jpg">
+<title>SMS Triage Lab | Mahesh Reddy</title>
+<link rel="stylesheet" href="lab.css">
+<script defer src="model.js"></script>
+<script defer src="score.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div><a class="brand" href="https://mahesh-reddy-636.flowingaudio64.chatgpt.site"><span>MR</span>Mahesh Reddy</a><nav aria-label="Project"><a href="#method">Method</a><a href="https://github.com/maheshreddy636/CYBER_SECURITY_MINIPROJECTS/tree/main/sms-lab">Source code</a></nav></div></header>
+<main>
+<section class="hero"><div class="subhead">Security &nbsp; / &nbsp; Machine learning</div>
+<h1>SMS Triage Lab<span>.</span></h1>
+<p>Which texts deserve a second look? Try a message, inspect the clues and see how the review threshold changes the number of false alarms.</p>
+</section>
+<noscript>Enable JavaScript to score messages locally. The evaluation and methodology are available below.</noscript>
+<div class="work">
+<section class="panel">
+<h2>Try a message</h2>
+<div class="rows" role="group" aria-label="Example messages">
+<button data-sample="1">Prize offer</button><button data-sample="0">Voicemail</button><button data-sample="2">Study plans</button><button id="clear">Clear</button></div>
+<label for="message" class="sr">SMS text to evaluate</label>
+<textarea id="message" rows="3" maxlength="1600" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Type a sample SMS here"></textarea>
+<div class="hint"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> Scored locally. Use sample text without personal details.</div>
+<div class="score" role="status"><strong id="verdict"></strong><span id="score"></span></div>
+<div class="rail" aria-hidden="true"><i id="scoreBar"></i><b id="cutMark"></b></div>
+<p id="explain" class="context"></p>
+<div class="evidence"><h3>Strongest clues</h3><p class="fine">Each value shows a term’s contribution to the model’s log odds. Positive values push the score up.</p>
+<ul id="words"></ul></div>
+</section>
+<section class="panel">
+<div class="row"><h2>Review threshold</h2><button id="reset">Reset to 56</button></div>
+<div class="slider"><label for="threshold"><strong id="cutVal">56</strong> / 100</label><div class="control">
+<input type="range" id="threshold" min="1" max="99" value="56" aria-label="Review threshold">
+<div class="spread"><span>More flags</span><span>Fewer flags</span></div></div></div>
+<p class="fine">The cutoff also applies to <strong>1,115 held-out SMS messages</strong>. Your example does not enter the test set.</p>
+<div id="results" aria-live="polite">
+<div class="matrix">
+<div><span>Caught spam</span><strong id="tp"></strong></div>
+<div class="err"><span>False alarms</span><strong id="fp"></strong></div>
+<div class="err"><span>Missed spam</span><strong id="fn"></strong></div>
+<div><span>Correctly unflagged</span><strong id="tn"></strong></div>
+</div>
+<div class="measures"><div>Precision<strong id="precision"></strong></div><div>Recall<strong id="recall"></strong></div><div>F1 score<strong id="f1"></strong></div></div>
+<p class="interpret" id="tradeoff"></p>
+</div>
+</section>
+</div>
+<section id="method"><div class="subhead">Evaluation</div><h2>How the model compares</h2>
+<p>Out of 150 spam messages, the selected model caught seven more than Naive Bayes. It also flagged two more legitimate texts. The comparison below stays fixed as you move the slider.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Fixed test set metrics"><table><thead><tr><th>Method</th><th>Precision</th><th>Recall</th><th>F1</th><th>False alarms</th></tr></thead><tbody>
+<tr><th>Always unflagged</th><td>—</td><td>0.0%</td><td>0.000</td><td>0</td></tr>
+<tr><th>Naive Bayes · 50</th><td>94.2%</td><td>86.0%</td><td>0.899</td><td>8</td></tr>
+<tr><th>Logistic regression · 50</th><td>92.6%</td><td>91.3%</td><td>0.919</td><td>11</td></tr>
+<tr><th>Logistic regression · 56</th><td>93.2%</td><td>90.7%</td><td>0.919</td><td>10</td></tr>
+</tbody></table></div>
+<div class="notes"><div><h3>How I split the data</h3><p>I grouped 5,574 messages by their normalized word counts. I used 3,344 for training, 1,115 for validation and 1,115 for testing. I fitted the TF-IDF vocabulary on the training split alone.</p></div>
+<div><h3>Why start at 56?</h3><p>I chose the validation cutoff that maximized F1 while keeping precision at or above 95%. It reached 98.6% on validation but fell to 93.2% on the test set. The target did not carry over.</p></div>
+<div><h3>What the score means</h3><p>The review score is a rescaled logistic model output. It is uncalibrated. An unflagged text can still be a scam. The model cannot verify links, senders or the authenticity of a message.</p></div>
+<div><h3>Where it can fail</h3><p>This historical dataset is mainly English. New campaigns, other languages and sparse input can change results. One test SMS had no known terms and counted as unflagged. Review important messages independently.</p></div></div>
+</section>
+</main>
+<footer>Mahesh Reddy &nbsp; · &nbsp; Derived features and results from <a href="https://doi.org/10.24432/C5CC84">SMS Spam Collection</a> by T. Almeida and J. Hidalgo (2011), UCI Machine Learning Repository, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</body></html>

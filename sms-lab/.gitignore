@@ -1,0 +1,4 @@
+sms.tsv
+.venv/
+__pycache__/
+*.py[cod]

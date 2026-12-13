@@ -1,0 +1,57 @@
+{
+  "corpus_sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+  "seed": 37,
+  "groups": 5088,
+  "split": {
+    "train": {
+      "rows": 3344,
+      "spam": 447,
+      "groups": 3052
+    },
+    "validation": {
+      "rows": 1115,
+      "spam": 150,
+      "groups": 1019
+    },
+    "test": {
+      "rows": 1115,
+      "spam": 150,
+      "groups": 1017
+    }
+  },
+  "terms": 1240,
+  "threshold_percent": 56,
+  "validation": {
+    "tp": 144,
+    "fp": 2,
+    "fn": 6,
+    "tn": 963
+  },
+  "unscored_test": 1,
+  "test": {
+    "always_legitimate": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 150,
+      "tn": 965
+    },
+    "naive_bayes_at_50": {
+      "tp": 129,
+      "fp": 8,
+      "fn": 21,
+      "tn": 957
+    },
+    "logistic_at_50": {
+      "tp": 137,
+      "fp": 11,
+      "fn": 13,
+      "tn": 954
+    },
+    "logistic_selected": {
+      "tp": 136,
+      "fp": 10,
+      "fn": 14,
+      "tn": 955
+    }
+  }
+}
